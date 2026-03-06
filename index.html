@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSU Friends Gallery | Premium Hero Slider</title>
+    <!-- Google Fonts: Inter & Playfair Display for a premium feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP & Plugins -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Observer.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #ffffff;
+            --accent-color: #3498db;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --transition-speed: 1.2s;
+            --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Slider Container */
+        .slider {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slides Wrapper */
+        .slides {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 10%;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 2;
+        }
+
+        /* Background Image with Parallax & Overlay */
+        .slide-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 110%; /* Extra width for parallax */
+            height: 110%;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            transform: translate(-5%, -5%);
+            filter: brightness(0.6) contrast(1.1);
+            transition: filter 0.5s ease;
+        }
+
+        .slide-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.1) 100%);
+        }
+
+        /* Content Card (Glassmorphism) */
+        .slide-content {
+            position: relative;
+            max-width: 650px;
+            padding: 3rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .slide-title span {
+            display: block;
+        }
+
+        .slide-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 90%;
+        }
+
+        /* Hidden Details Toggle Section */
+        .details-extra {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s var(--ease-out);
+            margin-bottom: 0;
+        }
+
+        .details-extra.expanded {
+            max-height: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .details-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--glass-border);
+            padding-top: 1rem;
+        }
+
+        /* Buttons */
+        .slide-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #000;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-color);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .btn-outline:hover {
+            border-color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 80%;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .dot.active {
+            background: #fff;
+            transform: scale(1.2);
+        }
+
+        .dot svg {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 18px;
+            height: 18px;
+            transform: rotate(-90deg);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .dot.active svg {
+            opacity: 1;
+        }
+
+        .dot circle {
+            fill: none;
+            stroke: var(--accent-color);
+            stroke-width: 2;
+            stroke-dasharray: 50.24; /* 2 * PI * 8 */
+            stroke-dashoffset: 50.24;
+        }
+
+        /* Autoplay Progress Bar */
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 101;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+        }
+
+        /* Arrows Navigation */
+        .nav-arrows {
+            position: absolute;
+            right: 40px;
+            bottom: 40px;
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .arrow {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .arrow:hover {
+            background: #fff;
+        }
+
+        .arrow:hover svg {
+            stroke: #000;
+        }
+
+        .arrow svg {
+            width: 20px;
+            height: 20px;
+            stroke: #fff;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 0 5%;
+                justify-content: center;
+                align-items: flex-end;
+                padding-bottom: 120px;
+            }
+
+            .slide-content {
+                padding: 2rem;
+                text-align: center;
+            }
+
+            .slide-actions {
+                justify-content: center;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .nav-arrows {
+                display: none;
+            }
+        }
+
+        /* Loading Overlay */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Info Toggle Button */
+        .info-toggle {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 200;
+            transition: all 0.4s var(--ease-out);
+        }
+
+        .info-toggle:hover {
+            background: #fff;
+            transform: scale(1.1);
+        }
+
+        .info-toggle:hover svg {
+            stroke: #000;
+        }
+
+        .info-toggle svg {
+            width: 20px;
+            height: 20px;
+            stroke: #fff;
+            stroke-width: 2.5;
+            fill: none;
+            transition: stroke 0.3s;
+        }
+
+        /* UI Hiding Logic */
+        .slider.ui-hidden .slide-content,
+        .slider.ui-hidden .nav-dots,
+        .slider.ui-hidden .nav-arrows,
+        .slider.ui-hidden .progress-bar-container {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            transform: translateY(20px);
+            transition: all 0.6s var(--ease-out);
+        }
+
+        /* Smooth reveal when UI is active */
+        .slide-content, .nav-dots, .nav-arrows, .progress-bar-container {
+            transition: all 0.6s var(--ease-out);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading State -->
+    <div class="loader">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="20" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="31.4 31.4">
+                <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite" />
+            </circle>
+        </svg>
+    </div>
+
+    <div class="slider" id="main-slider">
+        <!-- Info Toggle -->
+        <div class="info-toggle" id="info-btn" title="Toggle UI Visibility">
+            <svg viewBox="0 0 24 24"><path d="M12 16V12M12 8H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="slides" id="slides-container">
+            <!-- Dynamic Slides Inject Here -->
+        </div>
+
+        <!-- Navigation UI -->
+        <div class="nav-dots" id="dots-container">
+            <!-- Dynamic Dots Inject Here -->
+        </div>
+
+        <div class="nav-arrows">
+            <div class="arrow prev">
+                <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </div>
+            <div class="arrow next">
+                <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Setup ---
+        // To add individual info, edit the 'sliderData' array below.
+        // You can add as many as you want. Any image NOT in this list 
+        // will use the default placeholder logic.
+        const sliderData = [
+            {
+                file: "Habib.jpg",
+                title: ["Habib", ""],
+                desc: "A sharp, professional look capturing a moment of reflection.",
+                details: "Category: Portrait"
+            },
+            {
+                file: "Nafi.jpg",
+                title: ["Nafi", ""],
+                desc: "A sharp, professional look capturing a moment of reflection.",
+                details: "Category: Portrait"
+            },
+            {
+                file: "Girls gossiping.jpg",
+                title: ["Girls", "Gossiping"],
+                desc: "Two girls are gossiping about  their men.",
+                details: "Location: NSU Campus | Category: Candid"
+            },
+            {
+                file: "Habib getting blessings.jpg",
+                title: ["Habib", "Blessings"],
+                desc: "A heartfelt moment of receiving blessings and well wishes.",
+                details: "Event: Celebration | Category: Portrait"
+            },
+            
+            
+            
+            {
+                file: "Shaira.jpg",
+                title: ["Shaira", ""],
+                desc: "A sharp, professional look capturing a moment of reflection.",
+                details: "Category: Snake 🐍"
+            },
+            {
+                file: "Mahi.jpg",
+                title: ["Mahi", ""],
+                desc: "A sharp, professional look capturing a moment of reflection.",
+                details: "Category: Portrait"
+            },
+             {
+                file: "Zaman birthday.jpg",
+                title: ["Zaman", "Birthday"],
+                desc: "Celebrating Shaira Zaman's birthday",
+                details: "Category: Birthday"
+            },
+             {
+                file: "Ifter 2026.jpg",
+                title: ["Friends", "Ifter"],
+                desc: "After lots of fights finally Ifter 2026 happened",
+                details: "Category: Ifter"
+            },
+            {
+                file:  "Nsu bosonto.jpg",
+                title: ["Nsu", "bosonto"],
+                desc: "Nsu bosonto moments",
+                details: "Category: Bosonto"
+            },
+            {
+                file:  "Uttora moments.jpg",
+                title: ["Uttora", "moments"],
+                desc: "Uttora Ghure esechi sbr sathe",
+                details: "Category: Bosonto"
+            }
+            
+            
+        ];
+
+        // This list contains all your filenames for the bulk loading logic
+        const allFiles = [
+           "Habib.jpg","Nafi.jpg","Shaira.jpg","Shiam.jpeg",  "Neha.jpg","Mahi.jpg","Mim.jpg", "Girls gossiping.jpg", "Habib getting blessings.jpg",  "Ifter 2026.jpg",
+               "Nsu bosonto.jpg",
+             "Uttora moments.jpg", "Zaman birthday.jpg"
+        ];
+
+        const folderPath = "Friends/";
+
+        // --- DOM Elements ---
+        const slidesContainer = document.getElementById('slides-container');
+        const dotsContainer = document.getElementById('dots-container');
+
+        // --- Build Slides & Dots ---
+        function buildSlider() {
+            allFiles.forEach((file, index) => {
+                // Find custom info if it exists, otherwise use fallback
+                const customInfo = sliderData.find(item => item.file === file);
+                
+                const title = customInfo ? customInfo.title : ["Friends", file.split('.')[0].substring(0, 10)];
+                const desc = customInfo ? customInfo.desc : "Capturing the essence of time through a lens. Part of the exclusive Friends collection.";
+                const details = customInfo ? customInfo.details : `File: ${file}<br>This high-resolution capture preserves the unique atmosphere of the moment.`;
+
+                // Create Slide
+                const slide = document.createElement('div');
+                slide.className = `slide ${index === 0 ? 'active' : ''}`;
+                
+                slide.innerHTML = `
+                    <div class="slide-bg" style="background-image: url('${folderPath}${file}')"></div>
+                    <div class="slide-content">
+                        <h2 class="slide-title"><span>${title[0]}</span><span>${title[1] || ''}</span></h2>
+                        <p class="slide-description">${desc}</p>
+                        <div class="details-extra">
+                            <p class="details-text">${details}</p>
+                        </div>
+                        <div class="slide-actions">
+                            <a href="${folderPath}${file}" target="_blank" class="btn btn-primary">View Full Image</a>
+                            <button class="btn btn-outline toggle-details">Image Info</button>
+                        </div>
+                    </div>
+                `;
+                slidesContainer.appendChild(slide);
+
+                // Create Dot
+                const dot = document.createElement('div');
+                dot.className = `dot ${index === 0 ? 'active' : ''}`;
+                dot.setAttribute('data-index', index);
+                dot.innerHTML = `<svg><circle cx="9" cy="9" r="8"></circle></svg>`;
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        buildSlider();
+
+        // --- Initialization & Setup ---
+        gsap.registerPlugin(Observer);
+
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        const progressBar = document.querySelector('.progress-bar');
+        const loader = document.querySelector('.loader');
+
+        let currentIndex = 0;
+        let isAnimating = false;
+        const autoPlayDuration = 7000; // Decreased to keep the experience dynamic
+        let autoPlayTimer;
+
+        // --- Animations ---
+
+        function initApp() {
+            gsap.to(loader, {
+                opacity: 0,
+                duration: 0.8,
+                onComplete: () => {
+                    loader.style.display = 'none';
+                    animateSlideIn(0, 'next');
+                    startAutoPlay();
+                }
+            });
+        }
+
+        function animateSlideIn(index, direction) {
+            const slide = slides[index];
+            const bg = slide.querySelector('.slide-bg');
+            const content = slide.querySelector('.slide-content');
+            const titleSpans = slide.querySelectorAll('.slide-title span');
+            const desc = slide.querySelector('.slide-description');
+            const actions = slide.querySelector('.slide-actions');
+
+            const xOffset = direction === 'next' ? 100 : -100;
+
+            gsap.set(slide, { zIndex: 10, visibility: 'visible', opacity: 1 });
+            
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    isAnimating = false;
+                    slides.forEach((s, i) => {
+                        if(i !== index) {
+                            gsap.set(s, { opacity: 0, visibility: 'hidden', zIndex: 1 });
+                        }
+                    });
+                }
+            });
+
+            // BG Reveal - Longest duration for full focus
+            tl.fromTo(bg, 
+                { x: `${-5 + (xOffset/10)}%`, scale: 1.5, filter: 'brightness(0) blur(50px)' },
+                { x: '-5%', scale: 1, filter: 'brightness(0.7) blur(0px)', duration: 4.5, ease: "expo.out" }, 
+                0
+            );
+
+            // Content Card Reveal - Appears only AFTER photo is established
+            tl.fromTo(content,
+                { x: xOffset * 2, opacity: 0, rotationY: direction === 'next' ? 15 : -15, backdropFilter: 'blur(0px)' },
+                { x: 0, opacity: 1, rotationY: 0, backdropFilter: 'blur(15px)', duration: 1.2, ease: "power4.out" },
+                4.0 // Significant delay to favor the photo
+            );
+
+            // Text Stagger - Follows content reveal
+            tl.fromTo(titleSpans,
+                { y: 100, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power4.out" },
+                4.2
+            );
+
+            tl.fromTo([desc, actions],
+                { y: 30, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power3.out" },
+                4.5
+            );
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        function animateSlideOut(index, direction) {
+            const slide = slides[index];
+            const bg = slide.querySelector('.slide-bg');
+            const content = slide.querySelector('.slide-content');
+            
+            const xOffset = direction === 'next' ? -100 : 100;
+
+            gsap.to(bg, {
+                x: `${-5 + (xOffset/10)}%`,
+                filter: 'brightness(0) blur(10px)',
+                duration: 1.5,
+                ease: "power2.inOut"
+            });
+
+            gsap.to(content, {
+                x: xOffset,
+                opacity: 0,
+                duration: 1.2,
+                ease: "power2.inOut"
+            });
+        }
+
+        // --- Core Slider Logic ---
+
+        function gotoSlide(nextIndex) {
+            if (isAnimating || nextIndex === currentIndex) return;
+            isAnimating = true;
+
+            const direction = nextIndex > currentIndex ? 'next' : 'prev';
+            
+            animateSlideOut(currentIndex, direction);
+            animateSlideIn(nextIndex, direction);
+            
+            currentIndex = nextIndex;
+            resetAutoPlay();
+        }
+
+        function nextSlide() {
+            let next = (currentIndex + 1) % slides.length;
+            gotoSlide(next);
+        }
+
+        function prevSlide() {
+            let prev = (currentIndex - 1 + slides.length) % slides.length;
+            gotoSlide(prev);
+        }
+
+        // --- Autoplay with Progress ---
+
+        function startAutoPlay() {
+            gsap.to(progressBar, {
+                width: '100%',
+                duration: autoPlayDuration / 1000,
+                ease: "none",
+                onComplete: () => {
+                    nextSlide();
+                }
+            });
+        }
+
+        function resetAutoPlay() {
+            gsap.killTweensOf(progressBar);
+            gsap.set(progressBar, { width: '0%' });
+            startAutoPlay();
+        }
+
+        // --- Event Listeners ---
+
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', () => gotoSlide(i));
+        });
+
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        Observer.create({
+            target: window,
+            type: "wheel,touch,pointer",
+            onUp: () => !isAnimating && prevSlide(),
+            onDown: () => !isAnimating && nextSlide(),
+            onLeft: () => !isAnimating && nextSlide(),
+            onRight: () => !isAnimating && prevSlide(),
+            tolerance: 50,
+            preventDefault: true
+        });
+
+        document.querySelectorAll('.toggle-details').forEach((btn, i) => {
+            btn.addEventListener('click', () => {
+                const extra = slides[i].querySelector('.details-extra');
+                extra.classList.toggle('expanded');
+                btn.textContent = extra.classList.contains('expanded') ? 'Hide Info' : 'Image Info';
+            });
+        });
+
+        // UI Visibility Toggle Logic
+        const infoBtn = document.getElementById('info-btn');
+        const sliderContainer = document.getElementById('main-slider');
+        
+        infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent slider observer from triggering
+            sliderContainer.classList.toggle('ui-hidden');
+            
+            // Visual feedback on the button
+            if (sliderContainer.classList.contains('ui-hidden')) {
+                gsap.to(infoBtn, { background: 'rgba(255,255,255,0.8)', duration: 0.3 });
+                gsap.to('#info-btn svg', { stroke: '#000', duration: 0.3 });
+            } else {
+                gsap.to(infoBtn, { background: 'rgba(255,255,255,0.1)', duration: 0.3 });
+                gsap.to('#info-btn svg', { stroke: '#fff', duration: 0.3 });
+            }
+        });
+
+        window.addEventListener('load', initApp);
+
+    </script>
+</body>
+</html>
